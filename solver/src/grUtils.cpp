@@ -16,6 +16,8 @@
 
 #include "grUtils.h"
 
+#include <cmath>
+
 #include "compact_derivs.h"
 
 namespace dsolve {
@@ -75,8 +77,8 @@ void initDataNLSM(const double x, const double y, const double z, double* var) {
     /* regularity requires that chi=0 at the origin for all times. */
     double rsq = x * x + y * y + z * z;
     if (rsq < 1.0e-13) {
-        chi = 0.0;
-        phi = 0.0;
+        var[VAR::U_CHI] = 0.0;
+        var[VAR::U_PHI] = 0.0;
         return;
     }
 #endif
@@ -169,6 +171,15 @@ void initDataNLSM(const double x, const double y, const double z, double* var) {
         }
         // printf("x=%g, y=%g, z=%g, chi=%g phi=%g\n",x,y,z,chi,phi);
 
+    } else if (dsolve::NLSM_ID_TYPE == 5) {
+        // Time-symmetric spherical shell centered at the physical origin.
+        // Factor G(r-R1) - G(r+R1) to avoid cancellation near r = 0.
+        const double r = std::sqrt(x * x + y * y + z * z);
+        const double width2 = delta1 * delta1;
+        const double dr = r - R1;
+        chi = amp1 * std::exp(-dr * dr / width2) *
+              (-std::expm1(-4.0 * r * R1 / width2));
+        phi = 0.0;
     } else {
         chi = 0.0;
         phi = 0.0;
