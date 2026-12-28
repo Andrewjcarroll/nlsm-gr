@@ -180,7 +180,40 @@ void initDataNLSM(const double x, const double y, const double z, double* var) {
         chi = amp1 * std::exp(-dr * dr / width2) *
               (-std::expm1(-4.0 * r * R1 / width2));
         phi = 0.0;
-    } else {
+    }   if (dsolve::NLSM_ID_TYPE == 6) {
+    // Regular, time-symmetric ellipsoidal Gaussian shell.
+    // For centered data, chi has odd radial parity and
+    // the continuum evolution RHS vanishes at the origin.
+
+    const double amp   = amp1;
+    const double delta = delta1;
+    const double xc    = xc1;
+    const double yc    = yc1;
+    const double zc    = zc1;
+    const double epsx  = epsx1;
+    const double epsy  = epsy1;
+    const double epsz  = epsz1;
+    const double R     = R1;
+
+    const double r = std::sqrt(x*x + y*y + z*z);
+
+    const double rt = std::sqrt(
+        epsx * (x - xc) * (x - xc) +
+        epsy * (y - yc) * (y - yc) +
+        epsz * (z - zc) * (z - zc)
+    );
+
+    const double width2 = delta * delta;
+    const double dm = rt - R;
+    const double dp = rt + R;
+
+    chi = amp * (r / R) *
+        (std::exp(-dm * dm / width2) +
+         std::exp(-dp * dp / width2));
+
+    phi = 0.0;
+}
+     else {
         chi = 0.0;
         phi = 0.0;
     }
